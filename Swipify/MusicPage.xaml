@@ -1,0 +1,189 @@
+﻿<Page x:Class="Swipify.MusicPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:svg="http://sharpvectors.codeplex.com/svgc/"
+      Title="MusicPage">
+
+    <Page.Resources>
+        <!-- Hover/scale animation -->
+        <ControlTemplate x:Key="IconButtonTemplate" TargetType="Button">
+            <Grid RenderTransformOrigin="0.5,0.5">
+                <Grid.RenderTransform>
+                    <ScaleTransform x:Name="scale" ScaleX="1" ScaleY="1"/>
+                </Grid.RenderTransform>
+                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Grid>
+            <ControlTemplate.Triggers>
+                <EventTrigger RoutedEvent="MouseEnter">
+                    <BeginStoryboard>
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetName="scale"
+                                             Storyboard.TargetProperty="ScaleX"
+                                             To="1.15" Duration="0:0:0.2"/>
+                            <DoubleAnimation Storyboard.TargetName="scale"
+                                             Storyboard.TargetProperty="ScaleY"
+                                             To="1.15" Duration="0:0:0.2"/>
+                        </Storyboard>
+                    </BeginStoryboard>
+                </EventTrigger>
+                <EventTrigger RoutedEvent="MouseLeave">
+                    <BeginStoryboard>
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetName="scale"
+                                             Storyboard.TargetProperty="ScaleX"
+                                             To="1" Duration="0:0:0.2"/>
+                            <DoubleAnimation Storyboard.TargetName="scale"
+                                             Storyboard.TargetProperty="ScaleY"
+                                             To="1" Duration="0:0:0.2"/>
+                        </Storyboard>
+                    </BeginStoryboard>
+                </EventTrigger>
+            </ControlTemplate.Triggers>
+        </ControlTemplate>
+
+        <!-- Button base style -->
+        <Style x:Key="IconButton" TargetType="Button">
+            <Setter Property="Width" Value="100"/>
+            <Setter Property="Height" Value="100"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template" Value="{StaticResource IconButtonTemplate}"/>
+        </Style>
+    </Page.Resources>
+
+    <Viewbox Stretch="Uniform">
+        <Grid Width="600" Height="900" Background="#121111">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*" />
+                <!-- Cards -->
+                <RowDefinition Height="Auto" />
+                <!-- Playback -->
+                <RowDefinition Height="Auto" />
+                <!-- Like/Dislike -->
+            </Grid.RowDefinitions>
+
+            <!-- Bigger Card Canvas (stack centered) -->
+            <Canvas x:Name="CardCanvas"
+                    Width="320" Height="460"
+                    Grid.Row="0"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    Panel.ZIndex="5"/>
+
+            <!-- Playback Controls -->
+            <StackPanel Orientation="Horizontal"
+                        Grid.Row="1"
+                        HorizontalAlignment="Center"
+                        Margin="0,20,0,20"
+                        Panel.ZIndex="15">
+                <Button x:Name="RewindButton"
+                        Style="{StaticResource IconButton}"
+                        Click="RewindButton_Click"
+                        Margin="0,0,20,0">
+                    <svg:SvgViewbox Source="/Assets/rewind.svg" Width="40" Height="40"/>
+                </Button>
+                <Button x:Name="PlayPauseButton"
+                        Style="{StaticResource IconButton}"
+                        Width="110" Height="110"
+                        Click="PlayPauseButton_Click"
+                        Margin="0,0,20,0">
+                    <svg:SvgViewbox x:Name="PlayPauseIcon"
+                                    Source="/Assets/play.svg"
+                                    Width="54" Height="54"/>
+                </Button>
+                <Button x:Name="ForwardButton"
+                        Style="{StaticResource IconButton}"
+                        Click="ForwardButton_Click">
+                    <svg:SvgViewbox Source="/Assets/forward.svg" Width="40" Height="40"/>
+                </Button>
+            </StackPanel>
+
+            <!-- Like / Dislike Buttons -->
+            <StackPanel Orientation="Horizontal"
+                        Grid.Row="2"
+                        HorizontalAlignment="Center"
+                        Margin="0,0,0,30"
+                        Panel.ZIndex="10">
+                <!-- Dislike -->
+                <Button x:Name="DislikeButton"
+                        Style="{StaticResource IconButton}"
+                        Click="DislikeButton_Click"
+                        Margin="0,0,40,0">
+                    <svg:SvgViewbox x:Name="DislikeIcon"
+                                    Source="/Assets/dislikee.svg"
+                                    Width="56" Height="56">
+                        <svg:SvgViewbox.Effect>
+                            <DropShadowEffect x:Name="DislikeGlow"
+                                              ShadowDepth="0"
+                                              BlurRadius="25"
+                                              Color="Red"
+                                              Opacity="0"/>
+                        </svg:SvgViewbox.Effect>
+                    </svg:SvgViewbox>
+                    <Button.Triggers>
+                        <EventTrigger RoutedEvent="MouseEnter">
+                            <BeginStoryboard>
+                                <Storyboard>
+                                    <DoubleAnimation Storyboard.TargetName="DislikeGlow"
+                                                     Storyboard.TargetProperty="Opacity"
+                                                     To="0.8" Duration="0:0:0.2"/>
+                                </Storyboard>
+                            </BeginStoryboard>
+                        </EventTrigger>
+                        <EventTrigger RoutedEvent="MouseLeave">
+                            <BeginStoryboard>
+                                <Storyboard>
+                                    <DoubleAnimation Storyboard.TargetName="DislikeGlow"
+                                                     Storyboard.TargetProperty="Opacity"
+                                                     To="0" Duration="0:0:0.2"/>
+                                </Storyboard>
+                            </BeginStoryboard>
+                        </EventTrigger>
+                    </Button.Triggers>
+                </Button>
+
+                <!-- Like -->
+                <Button x:Name="LikeButton"
+                        Style="{StaticResource IconButton}"
+                        Click="LikeButton_Click">
+                    <svg:SvgViewbox x:Name="LikeIcon"
+                                    Source="/Assets/likee.svg"
+                                    Width="56" Height="56">
+                        <svg:SvgViewbox.Effect>
+                            <DropShadowEffect x:Name="LikeGlow"
+                                              ShadowDepth="0"
+                                              BlurRadius="25"
+                                              Color="LimeGreen"
+                                              Opacity="0"/>
+                        </svg:SvgViewbox.Effect>
+                    </svg:SvgViewbox>
+                    <Button.Triggers>
+                        <EventTrigger RoutedEvent="MouseEnter">
+                            <BeginStoryboard>
+                                <Storyboard>
+                                    <DoubleAnimation Storyboard.TargetName="LikeGlow"
+                                                     Storyboard.TargetProperty="Opacity"
+                                                     To="0.8" Duration="0:0:0.2"/>
+                                </Storyboard>
+                            </BeginStoryboard>
+                        </EventTrigger>
+                        <EventTrigger RoutedEvent="MouseLeave">
+                            <BeginStoryboard>
+                                <Storyboard>
+                                    <DoubleAnimation Storyboard.TargetName="LikeGlow"
+                                                     Storyboard.TargetProperty="Opacity"
+                                                     To="0" Duration="0:0:0.2"/>
+                                </Storyboard>
+                            </BeginStoryboard>
+                        </EventTrigger>
+                    </Button.Triggers>
+                </Button>
+            </StackPanel>
+        </Grid>
+    </Viewbox>
+</Page>
+
+
+
+
